@@ -1,0 +1,44 @@
+function doPost(e) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    const data = JSON.parse(e.postData.contents);
+
+    // Add header row automatically if the sheet is empty
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Timestamp",
+        "Voltage (V)",
+        "Current (A)",
+        "Power (W)",
+        "Energy (kWh)",
+        "Relay Status",
+        "Event Tag"
+      ]);
+    }
+
+    sheet.appendRow([
+      new Date(),
+      data.voltage ?? 0,
+      data.current ?? 0,
+      data.power ?? 0,
+      data.energy ?? 0,
+      data.status ?? "OFF",
+      data.tag ?? "AUTO"
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ result: "error", message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService
+    .createTextOutput("Smart Energy Meter Google Sheets Webhook is active.")
+    .setMimeType(ContentService.MimeType.TEXT);
+}
